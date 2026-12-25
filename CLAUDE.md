@@ -1,0 +1,70 @@
+# Historical Bangla Reel: reusable edit pipeline
+
+Purpose: edit the next talking-head + AI-scene Reel (1080x1920, 30fps) by changing **data**, not rewriting code.
+Reply to the user in Bangla. Read this file first; open a script only when you must change it.
+
+## What changes per video
+| File | What to edit |
+|---|---|
+| `scripts/script_data.py` | `G` caption groups (text + word indexes), `RANGE` used source range per clip, `BEATS` pauses |
+| `scripts/shots.py` | `SH` shot list, `CO` gold callouts, `END` length |
+| `scripts/mix.py` | music `seg(...)` arrangement, `bump(...)` swells, `put(...)` SFX times |
+| `scripts/render.py` | `IMP` impact shakes, `WHIP` whip-pan times |
+| `scripts/ctc.py` | `cuts` (split long clips at silences, 13-16 s each) |
+| `scripts/sr.py` | collage panel coordinates (`scripts/slice.py` prints the edges) |
+
+Everything else (grade, embers, caption style, ducking, limiter) is the house style the user approved. Keep it.
+`example/` holds the finished `tl.json`, `words.json`, `co.json`; `reference/final_reel_720p.mp4` is the approved look.
+
+## Steps
+```
+./setup.sh                                  # once per machine
+# put clips at raw/c1.mp4..c4.mp4, collage at raw/grid.jpg
+for i in 1 2 3 4; do ffmpeg -y -i raw/c$i.mp4 -ac 1 -ar 48000 audio/raw$i.wav
+  ffmpeg -y -i raw/c$i.mp4 -ac 1 -ar 16000 -af "highpass=f=80,afftdn=nr=12" work/a$i.wav; done
+venv/bin/python scripts/slice.py ; venv/bin/python scripts/sr.py 1 2 3 4 5 6 7 8   # assets/wide_0N.png
+venv/bin/python scripts/scenes.py                                                   # 1080x1920 crops
+for i in 1 2 3 4; do venv/bin/python scripts/gaze.py $i; done                       # face landmarks
+venv/bin/python scripts/voice.py                                                    # denoise, EQ, compress
+venv/bin/python scripts/ctc.py ; venv/bin/python scripts/words.py                   # word timings
+# fix spelling + group words in script_data.py, then:
+venv/bin/python scripts/timeline.py                                                 # work/tl.json, prints caption times
+# write shots.py from those times; add audio/sfx/*.mp3; then:
+venv/bin/python scripts/render.py still 0.7 20 45                                   # cheap look check -> work/st_*.jpg
+./render.sh out/final_reel.mp4
+venv/bin/python scripts/eyes.py             # eye strips; run before deleting work/parts
+```
+The scripts assume 4 clips. For another count, change the `(1,2,3,4)` tuples and loops.
+For a small change, re-run `render.py START END` only for the 135-frame chunks it touches, then the final ffmpeg command of `render.sh`.
+
+## User preferences
+- Moustache: remove only loose hair over the lip, never make it small. `stache.py` closes dark strands with nearby real skin. Do not paint colour there: v1 did, and the user saw it as fake.
+- Eyes on the lens only. Cover off-camera or downward looks with a scene; normal blinks are fine.
+- Keep the salam at the end, then a 3-4 s closing scene with the music's last hit. Check the end of each clip before setting `RANGE`: here the salam was first cut by mistake and then added by hand to `tl.json`, so re-running `timeline.py` with this `RANGE` drops it.
+- Solemn ney/oud/daf music only; no pop, trap or EDM. Voice always clearly on top.
+- A visual change every 3-5 s; callouts must not cover faces.
+
+## Lessons (do not rediscover)
+- Whisper large-v3 int8 on CPU: too slow, no timestamps. The omnilingual CTC model gives near-perfect Bangla and 20 ms timings. Numbers may be missing: time them from audio energy.
+- Never use ffmpeg `drawtext` for Bangla; captions are Chromium PNG sprites.
+- ncnn Real-ESRGAN: use `.clone()` on the input Mat and turn fp16/bf16 off, or the output is corrupt.
+- Voice speed 1.15x with `rubberband` (formants preserved). `mix.py` measures and removes its latency.
+- Limiter target -14 LUFS, peak -1.5 dB. Music sits about 19 dB under the voice.
+- Keep embers off the face; keep scene windows `h` >= 0.6 or upscaling shows.
+- ElevenLabs: 60 s of music cost 900 credits and all SFX about 177. Loop the music by bars. A free plan may not cover commercial use.
+- GitHub refuses files over 100 MB, so the full-quality export (177 MB) is not here.
+
+## ElevenLabs prompts (the audio itself is not in this repo)
+Music, `eleven_music_v2_5`, 60 s, instrumental, 70 BPM: "Solemn, high-tension historical Ottoman documentary underscore. Slow 70 BPM in a Hijaz makam mood. Opens with a haunting breathy solo ney flute over a very low dark drone, sparse oud phrases. Deep Ottoman daf, bendir and davul war drums join by ten seconds with low suspenseful cello and bass strings, forming a steady ominous marching pulse. In the last third it rises to a grand, majestic, victorious climax, then resolves to a quiet reflective ney and drone. No synth beats, no trap, no EDM, no pop, no modern drum kit."
+
+SFX, `eleven_text_to_sound_v3`, saved as `audio/sfx/<name>.mp3`:
+- cannon 5s: Thunderous medieval bombard cannon blast, huge low-end explosion, long rolling distant rumble tail
+- boom 4s: Deep sub-bass boom, single heavy low impact with long dark decaying tail
+- riser 3s: Low tension riser, dark strings and rumble swelling steadily to a sudden stop
+- chain 6s: Massive heavy iron chain links dragging and clanking slowly, over lapping harbor water
+- ship 8s: Large wooden ship hull creaking and groaning, thick ropes straining under tension, night wind
+- harbor 7s: Quiet harbor waves lapping against stone at dawn, soft eerie wind, distant wood creak
+- breach 6s: Massive stone wall and gate collapsing, heavy boulders crashing, debris falling, fire embers crackling after
+- horn 5s: Deep ancient war horn blast, single long majestic low brass note, large open valley echo
+- whoosh 1.2s: Soft low-pitched airy whoosh passing by, smooth, muffled, short
+- wind 8s: Distant cold wind howling over high stone battlements, low steady gusts
