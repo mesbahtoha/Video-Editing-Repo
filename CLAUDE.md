@@ -14,7 +14,7 @@ Reply to the user in Bangla. Read this file first; open a script only when you m
 | `scripts/sr.py` | collage panel coordinates (`scripts/slice.py` prints the edges) |
 
 Everything else (grade, embers, caption style, ducking, limiter) is the house style the user approved. Keep it.
-`example/` holds the finished `tl.json`, `words.json`, `co.json`; `reference/final_reel_720p.mp4` is the approved look.
+`example/` holds the finished `tl.json`, `words.json`, `co.json`; `reference/` holds the approved video. `raw/`, `audio/` and `assets/` are this video's inputs: replace them for a new one, but reuse `audio/sfx/` to save ElevenLabs credits.
 
 ## Steps
 ```
@@ -54,7 +54,7 @@ For a small change, re-run `render.py START END` only for the 135-frame chunks i
 - ElevenLabs: 60 s of music cost 900 credits and all SFX about 177. Loop the music by bars. A free plan may not cover commercial use.
 - GitHub refuses files over 100 MB, so the full-quality export (177 MB) is not here.
 
-## ElevenLabs prompts (the audio itself is not in this repo)
+## ElevenLabs prompts (the results are in `audio/sfx/`)
 Music, `eleven_music_v2_5`, 60 s, instrumental, 70 BPM: "Solemn, high-tension historical Ottoman documentary underscore. Slow 70 BPM in a Hijaz makam mood. Opens with a haunting breathy solo ney flute over a very low dark drone, sparse oud phrases. Deep Ottoman daf, bendir and davul war drums join by ten seconds with low suspenseful cello and bass strings, forming a steady ominous marching pulse. In the last third it rises to a grand, majestic, victorious climax, then resolves to a quiet reflective ney and drone. No synth beats, no trap, no EDM, no pop, no modern drum kit."
 
 SFX, `eleven_text_to_sound_v3`, saved as `audio/sfx/<name>.mp3`:

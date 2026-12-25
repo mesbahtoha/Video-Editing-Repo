@@ -16,4 +16,6 @@ if [ ! -d models/esrgan/models ]; then
   curl -fL -o models/esrgan/r.zip https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-ubuntu.zip
   (cd models/esrgan && unzip -q r.zip && rm r.zip)
 fi
+for i in 1 2 3 4; do [ -f audio/v$i.wav ] || ffmpeg -y -v error -i audio/v$i.flac -c:a pcm_f32le audio/v$i.wav; done
+[ -f work/tl.json ] || cp example/*.json work/
 echo "setup done"

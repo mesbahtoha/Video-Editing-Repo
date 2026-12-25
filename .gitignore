@@ -1,9 +1,7 @@
-raw/
 work/
-audio/
-assets/
 models/
 out/
 venv/
 node_modules/
 __pycache__/
+audio/*.wav
