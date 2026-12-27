@@ -3,6 +3,18 @@
 Purpose: edit the next talking-head + AI-scene Reel (1080x1920, 30fps) by changing **data**, not rewriting code.
 Reply to the user in Bangla. Read this file first; open a script only when you must change it.
 
+## Quick start for the next video (read this, skip re-reading the scripts)
+Edit data only, in this order. Look at stills before the full render; one full render takes about 10 min on 4 cores.
+1. `./setup.sh`. Put clips at `raw/c1.mp4..cN.mp4` and convert each to constant 30 fps (`ffmpeg -i in -an -vf fps=30 -crf 10`); take the audio from the original files. Collage at `raw/grid.jpg`.
+2. For N clips other than 6, change the `(1,2,3,4,5,6)` tuples in scripts/ and the loop in `render.sh`.
+3. `panels.py` -> `sr.py 1..8` -> `scenes.py`; `gaze.py N` per clip; `voice.py`; set `cuts` in `ctc.py`; `ctc.py` -> `words.py`.
+4. `script_data.py`: `G` (captions), `BLOCKS`, `EXC`, `BEATS`. Run `timeline.py`; aim for 1:36-1:50.
+5. `shots.py`: `SH`, `CO`, `IMP`, `WHIP`, `HIT`, `END`. Music source points and SFX times are in `mix.py`.
+6. `./render.sh out/final.mp4` runs matte, talking head, sprites, mix, render and export.
+7. Check: loudness -14 LUFS, eyes (`eyes.py`), contact sheet, captions against the spoken words.
+Reuse to save credits: `assets/bg_raw.png` (camp background) and everything in `audio/sfx/`.
+Finished examples: `reference/ertugrul_ghazi_reel_1080p.mp4` (this pipeline) and `reference/final_reel_1080p.mp4` (Fatih).
+
 ## What changes per video
 | File | What to edit |
 |---|---|
