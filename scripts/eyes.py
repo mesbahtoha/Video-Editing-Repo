@@ -5,7 +5,7 @@ T=[]
 want=[]
 for n,s in enumerate(SH):
     if s[1]=='TH':
-        e=SH[n+1][0] if n+1<len(SH) else 89.75
+        e=SH[n+1][0] if n+1<len(SH) else END
         want+=list(range(round(s[0]*30)+2,round(e*30)-4,5))
 cur=None
 for k in want:

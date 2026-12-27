@@ -11,10 +11,8 @@ def sr(img,nt):
             o=np.array(o).transpose(1,2,0)[:,:,::-1];out[y*4:(y+hh)*4,x*4:(x+ww)*4]=o[P*4:(P+hh)*4,P*4:(P+ww)*4]
     return (out.clip(0,1)*255).astype(np.uint8)
 if __name__=='__main__':
-    g=cv2.imread('raw/grid.jpg');tops=[0,291,579,867];bots=[249,537,825,1113]
     for n in map(int,sys.argv[1:]):
-        r,c=(n-1)//2,(n-1)%2;p=g[tops[r]:bots[r],(1 if c==0 else 436):(428 if c==0 else 862)]
-        cv2.imwrite(f'assets/panel_{n:02d}.png',p);t=time.time();o=sr(p,2)
+        p=cv2.imread(f'assets/panel_{n:02d}.png');t=time.time();o=sr(p,2)
         s=1920/o.shape[0]*1.12;o=cv2.resize(o,None,fx=s,fy=s,interpolation=cv2.INTER_LANCZOS4)
         b=cv2.GaussianBlur(o,(0,0),1.6);o=cv2.addWeighted(o,1.35,b,-.35,0)
         cv2.imwrite(f'assets/wide_{n:02d}.png',o);print(n,p.shape,o.shape,round(time.time()-t),flush=True)

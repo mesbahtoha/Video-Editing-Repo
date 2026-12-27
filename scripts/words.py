@@ -1,6 +1,6 @@
 import pickle,json
 tok,R=pickle.load(open('work/ctc.pkl','rb'));W={}
-for i in (1,2,3,4):
+for i in (1,2,3,4,5,6):
     ws=[]
     for a,b,z in R[i]:
         ids=z.argmax(1);h=(b-a)/len(ids);cur=None;pr=0

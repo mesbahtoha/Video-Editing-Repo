@@ -1,7 +1,7 @@
 import sys;sys.path.insert(0,'scripts')
 import json,cv2,numpy as np
 from shots import SH,END
-tl=json.load(open('work/tl.json'));S=tl['segs'];caps={i:cv2.VideoCapture(f'raw/c{i}.mp4') for i in (1,2,3,4)};F={i:np.load(f'work/face{i}.npz')['L'] for i in caps}
+tl=json.load(open('work/tl.json'));S=tl['segs'];caps={i:cv2.VideoCapture(f'raw/c{i}.mp4') for i in (1,2,3,4,5,6)};F={i:np.load(f'work/face{i}.npz')['L'] for i in caps}
 T=[];
 for n,s in enumerate(SH):
     if s[1]!='TH':continue

@@ -37,6 +37,16 @@ venv/bin/python scripts/eyes.py             # eye strips; run before deleting wo
 The scripts assume 4 clips. For another count, change the `(1,2,3,4)` tuples and loops.
 For a small change, re-run `render.py START END` only for the 135-frame chunks it touches, then the final ffmpeg command of `render.sh`.
 
+## Added in the Ertugrul video (6 clips, new background)
+- Labelled collage: `scripts/panels.py` cuts panels and inpaints the titles; then `sr.py` upscales `assets/panel_0N.png`.
+- `raw/cN.mp4` are first converted to constant 30 fps, so frame = int(source time * 30).
+- `script_data.py`: `BLOCKS` = story order (a clip may be split and moved), `EXC` = removed source spans, float word times are allowed.
+- Background: `scripts/matte.py WORKER N` (RobustVideoMatting ONNX, GitHub release v1.0.0 `rvm_resnet50_fp32.onnx` -> `models/rvm.onnx`; 4 workers with T=1 take about 7 min). `thx.py` adds a solid face/beard mask and clean edge colour, `render.py: plate()/th()` composites over `assets/bg_raw.png` with light wrap, rim light and parallax.
+- Order: timeline -> shots -> matte (all workers) -> thx 1..6 -> sprites -> mix -> render. A new talking-head range needs matte + thx again.
+- `CO` has a 6th value: the y position. Check that a title does not cover a face.
+- Speed is 1.18 here (`timeline.py`, `thx.py`, `mix.py`).
+- A few ElevenLabs free generations at once can be refused as "busy"; nothing is charged.
+
 ## User preferences
 - Moustache: remove only loose hair over the lip, never make it small. `stache.py` closes dark strands with nearby real skin. Do not paint colour there: v1 did, and the user saw it as fake.
 - Eyes on the lens only. Cover off-camera or downward looks with a scene; normal blinks are fine.
