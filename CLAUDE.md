@@ -59,6 +59,12 @@ For a small change, re-run `render.py START END` only for the 135-frame chunks i
 - Speed is 1.18 here (`timeline.py`, `thx.py`, `mix.py`).
 - A few ElevenLabs free generations at once can be refused as "busy"; nothing is charged.
 
+## Osman Ghazi video (3 clips, branch claude/osman-ghazi-reel)
+- Scene numbers in `shots.py`: 1-8 = Osman art, 11-18 = the Ertugrul `wide_01..08` reused as B-roll. To rebuild: copy `assets/wide_0N.png` to `assets/wide_1N.png`, copy `assets/osman/panel_0N.png` over `assets/panel_0N.png`, then run `sr.py`.
+- The raw clips are not in git. They were mirrored selfies: `hflip` makes shirt text readable. An HLG .mov needs tone mapping; `GAIN` in `render.py` matches its exposure.
+- `SPEED` lives in `script_data.py` only. `cuts.py` finds the ASR split points. `gazeq.py` reports off-lens looks, `check_words.py` re-reads the final mix.
+- Do not re-render parts while the final ffmpeg export is running: it corrupts the export.
+
 ## User preferences
 - Moustache: remove only loose hair over the lip, never make it small. `stache.py` closes dark strands with nearby real skin. Do not paint colour there: v1 did, and the user saw it as fake.
 - Eyes on the lens only. Cover off-camera or downward looks with a scene; normal blinks are fine.
