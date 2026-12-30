@@ -13,12 +13,12 @@ const coHTML=`<style>${css}#k{width:1080px;height:620px;display:flex;flex-direct
 #sm{font-family:MS;font-weight:700;font-size:35px;color:#F5F5DC;white-space:nowrap;text-shadow:0 3px 12px #000,0 0 4px #000,0 0 24px #000}
 #sm.L{font-family:CZ;font-weight:900;color:#F5F5DC}</style><div id=k><div id=big></div><div id=ln></div><div id=sm></div></div>`;
 (async()=>{const b=await chromium.launch();fs.mkdirSync(R+'work/cap',{recursive:true});fs.mkdirSync(R+'work/co',{recursive:true});
-const jobs=[];
-const capPart=async(m)=>{const p=await b.newPage({viewport:{width:1080,height:620}});await p.setContent(capHTML);await p.evaluate(()=>Promise.all([document.fonts.load('700 50px HS','ক'),document.fonts.load('800 50px MS')]));
+const only=process.env.ONLY?process.env.ONLY.split(',').map(Number):null;
+const capPart=async(m)=>{if(only)return;const p=await b.newPage({viewport:{width:1080,height:620}});await p.setContent(capHTML);await p.evaluate(()=>Promise.all([document.fonts.load('700 50px HS','ক'),document.fonts.load('800 50px MS')]));
  for(let g=m;g<tl.caps.length;g+=2){const ws=tl.caps[g].slice(0,-1);for(let a=0;a<ws.length;a++){
   await p.evaluate(([ws,a])=>{const c=document.getElementById('c');c.innerHTML=ws.map((w,i)=>`<div class="w${i==a?' a':''}">`+w[0].replace(/[\u0980-\u09FF\u200c\u200d]+/g,x=>`<span class=b>${x}</span>`)+'</div>').join('');let s=78;const L=[...c.children];const W=()=>L.reduce((q,e)=>q+e.offsetWidth,0)+34*(L.length-1);while(W()>925&&s>40){s-=2;L.forEach(e=>e.style.fontSize=s+'px')}},[ws,a]);
   await p.screenshot({path:R+`work/cap/${g}_${a}.png`,omitBackground:true,clip:{x:0,y:0,width:1080,height:260}})}}};
-const coPart=async(n)=>{const [s,e,B,S,st]=co[n];const p=await b.newPage({viewport:{width:1080,height:620}});await p.setContent(coHTML);await p.evaluate(()=>Promise.all([document.fonts.load('900 50px CZ'),document.fonts.load('700 50px MS')]));
+const coPart=async(n)=>{if(only&&!only.includes(n))return;const [s,e,B,S,st]=co[n];const p=await b.newPage({viewport:{width:1080,height:620}});await p.setContent(coHTML);await p.evaluate(()=>Promise.all([document.fonts.load('900 50px CZ'),document.fonts.load('700 50px MS')]));
  await p.evaluate(([B,S,ST])=>{const g=document.getElementById('big');g.innerHTML=[...B].map(c=>`<i>${c}</i>`).join('');let z=230;g.style.fontSize=z+'px';g.style.letterSpacing='12px';while(g.offsetWidth>880){z-=3;g.style.fontSize=z+'px'}
   const m=document.getElementById('sm');if(ST=='card'&&S.length<13){m.className='L';m.innerHTML=[...S].map(c=>`<i style="font-style:normal">${c}</i>`).join('');let q=170;m.style.fontSize=q+'px';while(m.offsetWidth>880){q-=3;m.style.fontSize=q+'px'}}else{m.textContent=S;m.style.letterSpacing='9px';let q=35;while(m.offsetWidth>880){q-=1;m.style.fontSize=q+'px'}}},[B,S,st]);
  const N=Math.round((e-s)*30);for(let f=0;f<N;f++){await p.evaluate(([t,D])=>{const eo=x=>{x=Math.min(1,Math.max(0,x));return 1-Math.pow(1-x,4)};const L=document.querySelectorAll('#big i');const out=Math.min(1,Math.max(0,(D-t)/.16));

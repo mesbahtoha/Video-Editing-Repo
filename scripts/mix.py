@@ -3,9 +3,10 @@ from scipy.signal import butter,sosfiltfilt
 from scipy.ndimage import maximum_filter1d,uniform_filter1d,gaussian_filter1d
 import sys;sys.path.insert(0,'scripts')
 from shots import END
-SR=48000;N=int(END*SR);SP=1.18
+from script_data import SPEED as SP
+SR=48000;N=int(END*SR)
 db=lambda x:10**(x/20)
-tl=json.load(open('work/tl.json'));V={i:sf.read(f'audio/v{i}.wav')[0] for i in (1,2,3,4,5,6)}
+tl=json.load(open('work/tl.json'));V={i:sf.read(f'audio/v{i}.wav')[0] for i in (1,2,3)}
 # ---- voice: splice at source speed with 6 ms equal-power joins, then one pitch-preserving stretch
 S=tl['segs'];M=int(S[-1][4]*SP*SR)+SR;v=np.zeros(M);F=int(.006*SR)
 for i,a,b,t0,t1 in S:
@@ -39,7 +40,7 @@ b1=60/70;L0=10.43                       # measured beat grid of music.mp3 (70 BP
 g_=lambda n:L0+n*b1
 # intro ney -> war drums | tension loop | climax from Kosedag to the empire | lessons: tension loops | climax tail + resolve
 o=0
-for s0,nb in ((g_(-7),30),(g_(3),20),(g_(23),28),(g_(3),20),(g_(7),16),(g_(37),99)):
+for s0,nb in ((g_(-7),30),(g_(3),20),(g_(23),28),(g_(3),20),(g_(7),7),(g_(37),99)):
     o1=min(o+nb*b1,END+.2);q,x=seg(o,o1,s0);n=min(x.shape[1],m.shape[1]-q);m[:,q:q+n]+=x[:,:n];print('music %.2f-%.2f src %.2f'%(o,o1,s0));o=o1
     if o>=END:break
 m=m[:,:N];Lm=lufs(m.T);print('music',Lm);m*=db(-16.5-Lm[0])
@@ -50,7 +51,7 @@ duck=np.interp(np.arange(N),np.arange(0,N,48),a2)
 g=-16.2*duck-3.5*(1-duck)
 def bump(t0,t1,d,r0=.25,r1=.7):
     t=np.arange(N)/SR;return d*np.clip((t-t0+r0)/r0,0,1)*np.clip((t1+r1-t)/r1,0,1)
-g+=bump(0,.6,9)+bump(9.9,12.0,2)+bump(15.4,17.0,2.5)+bump(41.0,44.4,3)+bump(57.5,58.6,2.5)+bump(63.3,65.0,3.5)+bump(67.6,70,1.5)+bump(94.3,96.3,2)+bump(106.5,109.8,5)
+g+=bump(0,.6,9)+bump(4.8,7.0,2)+bump(10.9,12.6,2.5)+bump(15.1,16.4,3.5)+bump(32.8,35.0,3)+bump(46.4,49,1.5)+bump(54.7,55.9,2.5)+bump(56.9,59.0,3)+bump(65.3,67.8,1.5)+bump(77.7,80.3,1.5)+bump(99.0,END,5)
 mud=lambda x:x-(1-db(-2.5))*sosfiltfilt(butter(2,[1200,4200],'band',fs=SR,output='sos'),x)*.8   # keep consonant range clear
 m=np.stack([mud(c) for c in m]);mus=m*db(g)
 f=np.clip((END-np.arange(N)/SR)/1.6,0,1);mus*=f
@@ -75,21 +76,24 @@ def put(n,t,lv,dur=None,fi=.0,fo=.3,st=0.,rate=1.,rev=False,lp=None,align=False)
 def onset(n):
     x=load(n);e=uniform_filter1d((x**2).sum(0),240);return np.argmax(e>e.max()*.12)/SR
 OB=onset('boom');SW=onset('sword');print('onsets',OB,SW)
-put('boom',0,-8.5,3.2,st=OB);put('riser',14.0,-24,1.5,st=1.4,fi=.3,fo=.08);put('riser',39.6,-20,1.5,st=1.4,fi=.3,fo=.06);put('riser',61.9,-20,1.55,st=1.4,fi=.3,fo=.06)
-for t in (1.66,12.07,17.04,25.96,32.40,51.85,72.14,84.72):put('whoosh',t,-15,align=True,lp=5200)
-for t in (4.90,8.32,19.23,29.40,34.27,46.03,53.71,60.10,75.31,82.24,88.60,102.12):put('whoosh',t,-21,align=True,lp=2600,rate=.85)
-# embers in every camp / talking shot at the open, wind on the steppe
-for t,d in ((0,4),(13.5,3.9),(27.8,3),(64.9,3.9),(91.6,3),(106.4,3.4)):put('ember',t,1,d,fi=.3,fo=.7)
-for t,d,l in ((1.66,3.0,-22),(8.32,3.6,-23),(12.07,3.2,-20),(34.2,5.6,-21),(47.0,2.6,-24),(51.8,4.8,-22),(75.3,2.2,-24),(84.7,2.4,-24),(106.3,3.5,-22)):put('wind',t,l,d,fi=.4,fo=.8)
-# caravan: timber creak + far hooves ; archer: rope tension then steel ; camp drill: sabres
-put('ship',1.7,-20,1.9,fi=.2,fo=.5);put('ship',13.5,-19,2.0,st=2,fi=.2,fo=.6);put('ship',4.9,-22,1.8,st=4,fi=.2,fo=.5)
-put('battle',1.7,-22,1.8,st=.6,fi=.3,fo=.6,lp=1800);put('battle',17.04,-15,2.6,fi=.02,fo=1.4)
-put('ship',24.6,-15,1.3,st=1.0,rate=1.5,fi=.2,fo=.15)
-put('sword',25.98,-17,.95,st=max(0,SW-.02),fo=.5);put('sword',29.42,-19,.9,st=max(0,SW-.02),fo=.5,rate=.92);put('sword',60.12,-24,1.2,st=.1,fi=.1,fo=.4)
-put('chain',18.2,-27,1.8,fi=.2,fo=.8)
-for t,l in ((4.30,-14),(9.10,-13),(15.47,-10),(41.07,-9),(57.72,-15),(63.41,-8),(67.73,-10),(94.39,-13),(106.75,-9)):put('boom',t,l,2.4,st=max(0,OB-.01),fo=1.4)
-put('battle',42.36,-9,5.4,fo=2.4);put('boom',42.36,-8,3,st=max(0,OB-.01),fo=2);put('breach',46.03,-15,1.9,st=onset('breach'),fo=1.4)
-put('horn',42.5,-18,2.6,fi=.05,fo=1.4);put('horn',63.5,-16,2.8,fi=.05,fo=1.5);put('horn',106.9,-20,2.8,fi=.1,fo=1.6)
+put('boom',0,-8.5,3.2,st=OB)
+for t,l in ((9.55,-24),(13.75,-20),(31.45,-20),(55.45,-20),(97.55,-26)):put('riser',t,l,1.5,st=1.4,fi=.3,fo=.07)
+from shots import WHIP,SH
+for t in sorted(WHIP):put('whoosh',t,-15,align=True,lp=5200)
+for t in (3.15,8.02,14.20,23.79,40.20,44.27,46.23,53.30,59.09,71.22,75.73,89.65):put('whoosh',t,-21,align=True,lp=2600,rate=.85)
+# campfire under talking shots, wind on the steppe
+for t,d in ((0,3.5),(9.3,1.8),(16.5,2.2),(42.2,2.2),(46.3,2.8),(61.4,3.9),(74,1.9),(87,2.8),(91.8,2.5),(97.6,3.5)):put('ember',t,1,d,fi=.3,fo=.7)
+for t,d,l in ((1.45,3.3,-22),(4.83,4.4,-20),(21.4,2.6,-20),(25.6,2.0,-22),(44.2,2.2,-21),(69.4,1.4,-24),(75.7,1.6,-23),(98.9,3.3,-22)):put('wind',t,l,d,fi=.4,fo=.8)
+# hooves / army, bow and rope tension, steel
+put('battle',1.5,-20,1.9,st=.6,fi=.3,fo=.6,lp=1800);put('battle',27.45,-22,1.9,st=.6,fi=.2,fo=.6,lp=1800);put('ship',1.6,-20,1.6,st=1,rate=1.5,fi=.2,fo=.2)
+put('sword',20.51,-20,1.0,st=max(0,SW-.02),fo=.6,rate=.92);put('sword',11.0,-19,1.1,st=max(0,SW-.02),fo=.6)
+put('battle',32.93,-9,3.0,fo=1.5);put('sword',33.35,-16,.9,st=max(0,SW-.02),fo=.4);put('sword',34.3,-19,.8,st=max(0,SW-.02),fo=.4,rate=.93)
+put('sword',29.42,-21,.9,st=max(0,SW-.02),fo=.4);put('sword',51.45,-20,.9,st=max(0,SW-.02),fo=.4);put('sword',52.4,-22,.9,st=max(0,SW-.02),fo=.4,rate=.93)
+put('ship',27.5,-20,1.8,fi=.2,fo=.5);put('ship',30.6,-23,2.0,st=2,fi=.2,fo=.6);put('ship',81.7,-24,1.8,st=2,fi=.2,fo=.6)
+put('breach',56.98,-13,2.2,st=onset('breach'),fo=1.6);put('cannon',35.08,-21,1.2,fo=.8,lp=900)
+put('battle',94.2,-17,1.5,fi=.05,fo=.8)
+for t,l in ((4.90,-14),(10.98,-10),(15.21,-8),(21.53,-15),(32.93,-8),(38.22,-16),(46.72,-17),(54.79,-11),(56.98,-8),(65.40,-10),(77.76,-10),(84.31,-14),(99.15,-9)):put('boom',t,l,2.4,st=max(0,OB-.01),fo=1.4)
+put('horn',15.3,-17,2.6,fi=.05,fo=1.4);put('horn',57.1,-17,2.6,fi=.05,fo=1.4);put('horn',99.3,-19,2.8,fi=.1,fo=1.6)
 s=sfx[:,:N]
 # sfx tuck under speech a little after their transient
 s=s*db(-4.5*np.interp(np.arange(N),np.arange(0,N,48),gaussian_filter1d(a2,40)))*f

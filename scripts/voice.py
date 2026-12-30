@@ -1,8 +1,8 @@
-import sherpa_onnx as s,soundfile as sf,numpy as np,subprocess,re
+import sys,sherpa_onnx as s,soundfile as sf,numpy as np,subprocess,re
 c=s.OfflineSpeechDenoiserConfig(model=s.OfflineSpeechDenoiserModelConfig(dpdfnet=s.OfflineSpeechDenoiserDpdfNetModelConfig(model='models/dn/dpdfnet2_48khz_hr.onnx'),num_threads=2))
 d=s.OfflineSpeechDenoiser(c)
 lufs=lambda f:float(re.findall(r'I:\s+(-?[\d.]+) LUFS',subprocess.run(['ffmpeg','-hide_banner','-i',f,'-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr)[-1])
-for i in (1,2,3,4,5,6):
+for i in map(int,sys.argv[1:]):
     x,sr=sf.read(f'audio/raw{i}.wav',dtype='float32');r=d.run(x,sr);y=np.array(r.samples,dtype=np.float32)
     n=min(len(x),len(y));cc=np.fft.irfft(np.fft.rfft(y[:n],2*n)*np.conj(np.fft.rfft(x[:n],2*n)));lag=int(cc.argmax());lag=lag-2*n if lag>n else lag
     if lag>0:y=y[lag:]

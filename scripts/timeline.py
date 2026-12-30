@@ -1,7 +1,7 @@
 import sys;sys.path.insert(0,'scripts')
 import numpy as np,soundfile as sf,json
 from script_data import *
-SPEED=1.18;FPS=30;CLIPGAP=.24
+FPS=30;CLIPGAP=.24
 W={int(k):v for k,v in json.load(open('work/words.json')).items()}
 segs=[];t=0
 for nb,(i,lo,hi) in enumerate(BLOCKS):
@@ -23,7 +23,7 @@ for nb,(i,lo,hi) in enumerate(BLOCKS):
         S=T
     for n,(a,b) in enumerate(S):
         g=(a-S[n-1][1]) if n else 9
-        want=.075
+        want=.12
         for (c,tb),v in BEATS.items():
             if c==i and abs(tb-a)<.2: want=v
         want=min(want,g) if n else CLIPGAP*(nb>0)+.03
@@ -59,7 +59,7 @@ for n,c in enumerate(caps):
 json.dump(dict(segs=out,caps=caps,dur=t),open('work/tl.json','w'),ensure_ascii=False,indent=0)
 print('dur',round(t,2),'segs',len(out))
 if __name__=='__main__':
-    F={i:np.load(f'work/face{i}.npz') for i in (1,2,3,4,5,6)}
+    F={i:np.load(f'work/face{i}.npz') for i in (1,2,3)}
     for c in caps:
         print(f"{c[0][1]:.2f}-{c[-1]:.2f}",' '.join(w[0] for w in c[:-1]),end='  | ')
     # gaze on output timeline

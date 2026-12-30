@@ -30,11 +30,11 @@ def shake(t):
             e=np.exp(-d*6.5)*A;x+=e*np.sin(d*71+a);y+=e*np.sin(d*83+1.3+a);r+=e*.018*np.sin(d*59+a);fl+=F*np.exp(-d*15)
     return x,y,r,fl
 @functools.lru_cache(4)
-def wide(n): return cv2.imread(f'assets/wide_0{n}.png')
+def wide(n): return cv2.imread(f'assets/wide_{n:02d}.png')
 @functools.lru_cache(2)
 def wideblur(n):
     a=cv2.resize(wide(n),None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA);return cv2.GaussianBlur(a,(0,0),7)
-FC={i:np.load(f'work/facec{i}.npy') for i in (1,2,3,4,5,6)}
+FC={i:np.load(f'work/facec{i}.npy') for i in (1,2,3)}
 def sc(x):x=np.clip(x,0,1);return x*x*(3-2*x)
 def scene(s,p,t):
     card=s[1]=='CARD';n,a,b=(s[2],s[3],s[4]) if card else (s[1],s[2],s[3])
@@ -78,6 +78,7 @@ def plate(t,z,dx,dy):
     b=b*(1+warm*(fk-1+.12))[...,None]*1.18
     A=np.roll(SM,(int(t*8)%640,-int(t*30)%640),(0,1));m=cv2.resize(np.clip(A*1.5-.62,0,1),(W,H))*np.clip(1-np.abs(yy/H-.42)/.34,0,1)
     return b+np.array([26,34,46],np.float32)*m[...,None]
+GAIN={3:.665}      # clip 3 was exposed about 1.5x brighter; match its skin to clips 1-2
 def th(n,fr,s,p,t):
     c,x=SCH[(n,fr)];k=min(int(x*30),len(FC[c])-1)
     im=cv2.imread(f'work/thf/{c}_{k}.png',-1)
@@ -89,7 +90,7 @@ def th(n,fr,s,p,t):
     Y=np.clip(ey+(.5-.345)*hh,hh/2,ih-hh/2);X=np.clip(X+sx*k2*.6,ww/2,iw-ww/2);Y=np.clip(Y+sy*k2*.6,hh/2,ih-hh/2)
     M=np.array([[k2,0,X-ww/2],[0,k2,Y-hh/2]],np.float32)
     f=cv2.warpAffine(im,M,(W,H),flags=cv2.WARP_INVERSE_MAP|cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
-    al=np.clip(f[...,3]/255,0,1)[...,None];f=np.clip(f[...,:3],0,255)
+    al=np.clip(f[...,3]/255,0,1)[...,None];f=np.clip(f[...,:3],0,255)*GAIN.get(c,1.)
     my=((fc[1]+.68*(fc[2]-fc[1]))-(Y-hh/2))/k2;mx=(fc[0]-(X-ww/2))/k2
     f+=(.5-.38*np.exp(-((xx-mx)/(190*z))**2-((yy-my)/(110*z))**2))[...,None]*(f-cv2.GaussianBlur(f,(0,0),2.0));f=np.clip(f,0,255)
     # ---- pink room light -> neutral umber (shirt + skin edge), then the dark oil-painting curve

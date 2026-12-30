@@ -12,7 +12,7 @@ def sr(img,nt):
     return (out.clip(0,1)*255).astype(np.uint8)
 if __name__=='__main__':
     for n in map(int,sys.argv[1:]):
-        p=cv2.imread(f'assets/panel_{n:02d}.png');t=time.time();o=sr(p,2)
+        p=cv2.imread(f'assets/panel_{n:02d}.png');t=time.time();o=sr(p,1)
         s=1920/o.shape[0]*1.12;o=cv2.resize(o,None,fx=s,fy=s,interpolation=cv2.INTER_LANCZOS4)
         b=cv2.GaussianBlur(o,(0,0),1.6);o=cv2.addWeighted(o,1.35,b,-.35,0)
         cv2.imwrite(f'assets/wide_{n:02d}.png',o);print(n,p.shape,o.shape,round(time.time()-t),flush=True)

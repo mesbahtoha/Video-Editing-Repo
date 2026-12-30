@@ -5,7 +5,7 @@ from scipy.signal import savgol_filter
 from shots import SH,END
 import stache
 cv2.setNumThreads(1)
-tl=json.load(open('work/tl.json'));S=tl['segs'];SP=1.18
+tl=json.load(open('work/tl.json'));S=tl['segs'];SP=__import__("script_data").SPEED
 def src(t,fps,n):
     o=next((o for o in S if o[3]<=t<o[4]),S[-1]);return o[0],o[1]+(t-o[3])*SP
 def sched():
